@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIOS Gold Intelligence Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101214;
+      --panel: #171b1f;
+      --line: #2d3339;
+      --text: #f0f4f8;
+      --muted: #9aa7b3;
+      --accent: #d8b45c;
+      --good: #2ecc71;
+      --warn: #f1c40f;
+      --bad: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+      gap: 18px;
+      padding: 18px;
+    }
+    section {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .value { font-size: 24px; margin-top: 6px; font-weight: 700; }
+    .recommendation { color: var(--accent); }
+    ul { padding-left: 20px; }
+    li { margin: 8px 0; line-height: 1.4; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #0b0d0f;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 520px;
+      overflow: auto;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MIOS Gold Intelligence Dashboard</h1>
+    <div id="timestamp" class="label">Loading</div>
+  </header>
+  <main>
+    <div class="panel">
+      <div class="kpis">
+        <div class="kpi"><div class="label">Recommendation</div><div id="rec" class="value recommendation">WAIT</div></div>
+        <div class="kpi"><div class="label">Investment Score</div><div id="score" class="value">--</div></div>
+        <div class="kpi"><div class="label">Confidence</div><div id="confidence" class="value">--</div></div>
+        <div class="kpi"><div class="label">Regime</div><div id="regime" class="value">--</div></div>
+      </div>
+      <section>
+        <div class="label">Decision Explanation</div>
+        <p id="explanation">No decision report has been generated yet.</p>
+      </section>
+      <section>
+        <div class="label">Supporting Evidence</div>
+        <ul id="evidence"></ul>
+      </section>
+      <section>
+        <div class="label">Risks</div>
+        <ul id="risks"></ul>
+      </section>
+    </div>
+    <div class="panel">
+      <div class="label">Latest Structured Report</div>
+      <pre id="raw">{}</pre>
+    </div>
+  </main>
+  <script>
+    async function loadLatest() {
+      const response = await fetch('/api/latest');
+      const data = await response.json();
+      const latest = data.latest;
+      if (!latest) return;
+      document.getElementById('timestamp').textContent = latest.timestamp;
+      document.getElementById('rec').textContent = latest.recommendation;
+      document.getElementById('score').textContent = latest.investment_score + '/100';
+      document.getElementById('confidence').textContent = latest.confidence + '%';
+      document.getElementById('regime').textContent = latest.market_regime;
+      document.getElementById('explanation').textContent = latest.explanation;
+      document.getElementById('evidence').innerHTML = latest.supporting_evidence
+        .map(item => `<li>${item.category}: ${item.description}</li>`).join('');
+      document.getElementById('risks').innerHTML = latest.risk_summary
+        .map(item => `<li>${item.risk} (${item.severity})</li>`).join('');
+      document.getElementById('raw').textContent = JSON.stringify(latest, null, 2);
+    }
+    loadLatest();
+    setInterval(loadLatest, 30000);
+  </script>
+</body>
+</html>

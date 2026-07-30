@@ -1,0 +1,45 @@
+{
+  "thresholds": {
+    "minimum_confidence_for_action": 90,
+    "minimum_opportunity_score_for_action": 75,
+    "minimum_investment_score_for_buy": 70,
+    "minimum_expected_move_usd": "30",
+    "max_high_severity_risks_for_action": 1
+  },
+  "weights": {
+    "base_weights": {
+      "technical": "0.25",
+      "fundamental": "0.25",
+      "market_regime": "0.15",
+      "institutional": "0.15",
+      "geopolitical": "0.10",
+      "news": "0.10"
+    },
+    "regime_overrides": {
+      "EVENT_DRIVEN": {
+        "technical": "0.15",
+        "fundamental": "0.35",
+        "market_regime": "0.20",
+        "institutional": "0.10",
+        "geopolitical": "0.10",
+        "news": "0.10"
+      },
+      "RISK_OFF": {
+        "technical": "0.15",
+        "fundamental": "0.20",
+        "market_regime": "0.20",
+        "institutional": "0.10",
+        "geopolitical": "0.25",
+        "news": "0.10"
+      },
+      "HIGH_VOLATILITY": {
+        "technical": "0.20",
+        "fundamental": "0.20",
+        "market_regime": "0.25",
+        "institutional": "0.10",
+        "geopolitical": "0.15",
+        "news": "0.10"
+      }
+    }
+  }
+}
